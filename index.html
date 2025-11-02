@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TattvaStay – Elemental Healing Stays</title>
+  <meta name="description" content="TattvaStay: Post-hospitalization stays with nursing, diet, physiotherapy, rehab, and lab care. Book online and track services." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Simple fade / slide for micro-interactions */
+    .fade-in { animation: fadeIn .35s ease-out both; }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(6px)} to {opacity:1; transform:translateY(0)} }
+    .slide-up { animation: slideUp .25s ease-out both; }
+    @keyframes slideUp { from {transform:translateY(12px); opacity:.0} to {transform:translateY(0); opacity:1} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <!-- Header / Nav -->
+  <header class="bg-white/90 backdrop-blur sticky top-0 z-40 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Logo mark (5 elements into a home) -->
+        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <path d="M8 28 32 10l24 18v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V28z" fill="url(#g)"/>
+          <circle cx="20" cy="28" r="4" fill="#0ea5e9"/>
+          <circle cx="32" cy="22" r="4" fill="#22c55e"/>
+          <circle cx="44" cy="28" r="4" fill="#f59e0b"/>
+          <circle cx="26" cy="36" r="4" fill="#8b5cf6"/>
+          <circle cx="38" cy="36" r="4" fill="#64748b"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-semibold text-lg tracking-tight">TattvaStay</div>
+          <div class="text-xs text-slate-500 -mt-0.5">Where Healing Finds Its Elements</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6">
+        <button data-tab="explore" class="nav-btn font-medium text-slate-700 hover:text-slate-900">Explore Stays</button>
+        <button data-tab="mystays" class="nav-btn font-medium text-slate-700 hover:text-slate-900">My Stays</button>
+        <button data-tab="about" class="nav-btn font-medium text-slate-700 hover:text-slate-900">About</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="openBooking" class="hidden md:inline-flex rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black transition">
+          Quick Book
+        </button>
+        <button class="md:hidden rounded-xl px-3 py-2 border border-slate-300" id="mobileMenuBtn">Menu</button>
+      </div>
+    </div>
+    <!-- Mobile tabs -->
+    <div id="mobileTabs" class="md:hidden hidden border-t border-slate-200">
+      <div class="px-4 py-2 flex gap-3">
+        <button data-tab="explore" class="nav-btn grow rounded-lg border px-3 py-2">Explore</button>
+        <button data-tab="mystays" class="nav-btn grow rounded-lg border px-3 py-2">My Stays</button>
+        <button data-tab="about" class="nav-btn grow rounded-lg border px-3 py-2">About</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero / Search -->
+  <section class="bg-gradient-to-br from-sky-50 via-emerald-50 to-amber-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+            Post-Hospitalization Healing Stays—Book like Airbnb, Care like Family
+          </h1>
+          <p class="mt-3 text-slate-600">
+            Seamless stays near hospitals with <span class="font-medium">nursing</span>, <span class="font-medium">diet planning</span>,
+            <span class="font-medium">physiotherapy & rehab</span>, and <span class="font-medium">in-room lab tests</span>. Track every service in one place.
+          </p>
+          <ul class="mt-4 text-sm text-slate-600 space-y-1">
+            <li>💧 Water (Hydration & Detox) • 🌬 Air (Breath & Calm) • 🔥 Fire (Metabolism) • 🌍 Earth (Grounding) • ☁️ Space (Mindfulness)</li>
+          </ul>
+        </div>
+
+        <!-- Search Card -->
+        <div class="bg-white rounded-2xl shadow p-4 sm:p-6 slide-up">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-600">City / Hospital</label>
+              <input id="qLocation" type="text" placeholder="Bengaluru, JP Nagar…"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900"/>
+            </div>
+            <div>
+              <label class="text-xs text-slate-600">Check-in</label>
+              <input id="qCheckIn" type="date" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900"/>
+            </div>
+            <div>
+              <label class="text-xs text-slate-600">Check-out</label>
+              <input id="qCheckOut" type="date" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900"/>
+            </div>
+            <div>
+              <label class="text-xs text-slate-600">Guests</label>
+              <select id="qGuests" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900">
+                <option>1</option><option>2</option><option>3</option><option>4+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 grid sm:grid-cols-4 gap-2">
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input id="fNursing" type="checkbox" class="rounded border-slate-300" />
+              Nursing
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input id="fDiet" type="checkbox" class="rounded border-slate-300" />
+              Dietician
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input id="fPhysio" type="checkbox" class="rounded border-slate-300" />
+              Physiotherapy
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input id="fLab" type="checkbox" class="rounded border-slate-300" />
+              Lab Tests
+            </label>
+          </div>
+
+          <div class="mt-4 flex items-center gap-2">
+            <button id="btnSearch" class="rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black transition">Search Stays</button>
+            <button id="btnClear" class="rounded-xl px-4 py-2 border border-slate-300 hover:bg-slate-100">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Tabs -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Explore -->
+    <section id="tab-explore" class="tab fade-in">
+      <div class="flex items-end justify-between gap-4 mb-4">
+        <h2 class="text-xl font-semibold">Available Healing Stays</h2>
+        <div class="text-sm text-slate-600">Demo data • Filter with the search above • Click “Book” to add to My Stays</div>
+      </div>
+      <div id="listingGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- My Stays -->
+    <section id="tab-mystays" class="tab hidden fade-in">
+      <div class="flex items-end justify-between gap-4 mb-4">
+        <h2 class="text-xl font-semibold">My Stays & Services</h2>
+        <button id="clearBookings" class="text-sm underline text-slate-600 hover:text-slate-900">Clear all (demo)</button>
+      </div>
+      <div id="myStaysList" class="space-y-4"></div>
+      <p id="emptyStays" class="text-slate-500">No bookings yet. Explore stays and click “Book”.</p>
+    </section>
+
+    <!-- About -->
+    <section id="tab-about" class="tab hidden fade-in">
+      <h2 class="text-xl font-semibold mb-3">About TattvaStay</h2>
+      <p class="text-slate-600 mb-6">
+        TattvaStay blends the five elements of healing with modern, coordinated post-hospitalization care.
+        Book recovery-ready apartments near hospitals and add clinical services:
+        <span class="font-medium">nursing, diet planning, physiotherapy/rehab, and lab tests</span>.
+        Your care, schedule, and invoices live in one simple dashboard.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl shadow p-6">
+          <div class="font-semibold">Book like Airbnb</div>
+          <p class="text-sm text-slate-600 mt-2">Filter by hospital, dates, and services. Preview verified care-ready homes.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6">
+          <div class="font-semibold">Care, On-Demand</div>
+          <p class="text-sm text-slate-600 mt-2">Add nursing shifts, diet consults, physio sessions, and lab pickups to your stay.</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6">
+          <div class="font-semibold">Track Everything</div>
+          <p class="text-sm text-slate-600 mt-2">Schedule, service status, bills, and reports—kept neatly for you and family.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="fixed inset-0 bg-black/40 hidden items-end md:items-center justify-center p-4 z-50">
+    <div class="bg-white w-full md:max-w-2xl rounded-2xl shadow-xl slide-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b">
+        <div class="font-semibold">Book Healing Stay</div>
+        <button id="closeBooking" class="rounded-lg px-2 py-1 hover:bg-slate-100" aria-label="Close">✕</button>
+      </div>
+
+      <form id="bookingForm" class="px-5 py-4 space-y-4">
+        <input type="hidden" id="modalStayId" />
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-600">Stay</label>
+            <input id="modalStayName" type="text" class="mt-1 w-full rounded-xl border-slate-300" disabled />
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Near Hospital</label>
+            <input id="modalStayHospital" type="text" class="mt-1 w-full rounded-xl border-slate-300" disabled />
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Check-in</label>
+            <input id="modalCheckIn" type="date" required class="mt-1 w-full rounded-xl border-slate-300"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Check-out</label>
+            <input id="modalCheckOut" type="date" required class="mt-1 w-full rounded-xl border-slate-300"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Guest Name</label>
+            <input id="modalGuest" type="text" required placeholder="Patient / Family"
+                   class="mt-1 w-full rounded-xl border-slate-300"/>
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Phone</label>
+            <input id="modalPhone" type="tel" required placeholder="+91-"
+                   class="mt-1 w-full rounded-xl border-slate-300"/>
+          </div>
+        </div>
+
+        <fieldset class="border rounded-xl p-4">
+          <legend class="text-sm font-medium px-2">Add Clinical Services</legend>
+          <div class="grid sm:grid-cols-2 gap-3 mt-2">
+            <label class="flex items-center gap-2">
+              <input id="svcNursing" type="checkbox" class="rounded border-slate-300"/>
+              <span>Nursing</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="svcDiet" type="checkbox" class="rounded border-slate-300"/>
+              <span>Dietician</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="svcPhysio" type="checkbox" class="rounded border-slate-300"/>
+              <span>Physiotherapy / Rehab</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="svcLab" type="checkbox" class="rounded border-slate-300"/>
+              <span>Lab Tests (In-room pickup)</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-600">Room Type</label>
+            <select id="modalRoom" class="mt-1 w-full rounded-xl border-slate-300">
+              <option>Studio Care</option>
+              <option>1BHK Recovery</option>
+              <option>2BHK Family</option>
+              <option>Premium Suite</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-600">Notes</label>
+            <input id="modalNotes" type="text" placeholder="Wheelchair, special diet, oxygen, etc."
+                   class="mt-1 w-full rounded-xl border-slate-300"/>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div class="text-sm text-slate-600" id="priceHint">Estimated: calculated after confirmation</div>
+          <div class="flex gap-2">
+            <button type="button" id="cancelBooking" class="rounded-xl px-4 py-2 border border-slate-300">Cancel</button>
+            <button type="submit" class="rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black">Confirm Booking</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 py-10 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6">
+      <div>
+        <div class="font-semibold">TattvaStay</div>
+        <p class="text-sm text-slate-600 mt-2">
+          Element-inspired healing stays with coordinated clinical care.
+        </p>
+      </div>
+      <div>
+        <div class="font-semibold">Services</div>
+        <ul class="text-sm text-slate-600 mt-2 space-y-1">
+          <li>Nursing (by shift / 24×7)</li>
+          <li>Diet & Hydration Plans</li>
+          <li>Physiotherapy & Rehab</li>
+          <li>In-room Lab Tests</li>
+          <li>Ambulance & Transport</li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-semibold">Contact</div>
+        <ul class="text-sm text-slate-600 mt-2 space-y-1">
+          <li>care@tattvastay.health</li>
+          <li>+91-00000-00000</li>
+          <li>Bengaluru • Mumbai • Delhi (pilot)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 text-xs text-slate-500">
+      © <span id="yr"></span> TattvaStay. Prototype for demonstration.
+    </div>
+  </footer>
+
+  <!-- Demo Data & App Script -->
+  <script>
+    const $ = (q, parent=document) => parent.querySelector(q);
+    const $$ = (q, parent=document) => Array.from(parent.querySelectorAll(q));
+
+    // Demo listing data (extend/replace with API later)
+    const LISTINGS = [
+      {
+        id: "BLR-JPN-101",
+        name: "JP Nagar Healing Studio",
+        city: "Bengaluru",
+        hospital: "Indira IVF JP Nagar",
+        distance: "700 m",
+        price: 2499,
+        rating: 4.8,
+        beds: "Studio",
+        img: "https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?q=80&w=1200&auto=format&fit=crop",
+        services: ["nursing", "diet", "physio", "lab"]
+      },
+      {
+        id: "BLR-HSR-204",
+        name: "HSR Recovery 1BHK",
+        city: "Bengaluru",
+        hospital: "Sakra / Motherhood",
+        distance: "1.5 km",
+        price: 3299,
+        rating: 4.6,
+        beds: "1BHK",
+        img: "https://images.unsplash.com/photo-1560185008-b033106af2cf?q=80&w=1200&auto=format&fit=crop",
+        services: ["nursing", "physio", "lab"]
+      },
+      {
+        id: "BLR-JAY-302",
+        name: "Jayanagar Family 2BHK",
+        city: "Bengaluru",
+        hospital: "Apollo / Jayshree",
+        distance: "1.2 km",
+        price: 4199,
+        rating: 4.7,
+        beds: "2BHK",
+        img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop",
+        services: ["nursing", "diet"]
+      },
+      {
+        id: "MUM-AND-110",
+        name: "Andheri Care Suite",
+        city: "Mumbai",
+        hospital: "Kokilaben / Criticare",
+        distance: "900 m",
+        price: 3899,
+        rating: 4.5,
+        beds: "Suite",
+        img: "https://images.unsplash.com/photo-1600607687920-4ce9ce6f56c5?q=80&w=1200&auto=format&fit=crop",
+        services: ["diet", "lab"]
+      },
+      {
+        id: "DEL-SAK-220",
+        name: "Saket Calm Studio",
+        city: "Delhi",
+        hospital: "Max Saket",
+        distance: "600 m",
+        price: 2799,
+        rating: 4.6,
+        beds: "Studio",
+        img: "https://images.unsplash.com/photo-1616596878578-c3b2b6c5fa79?q=80&w=1200&auto=format&fit=crop",
+        services: ["nursing", "physio"]
+      }
+    ];
+
+    // State
+    let activeTab = "explore";
+    let currentListing = null;
+
+    // Elements
+    const listingGrid = $("#listingGrid");
+    const myStaysList = $("#myStaysList");
+    const emptyStays = $("#emptyStays");
+    const yr = $("#yr");
+    yr.textContent = new Date().getFullYear();
+
+    // Render listings
+    function renderListings(list=LISTINGS) {
+      listingGrid.innerHTML = "";
+      if (!list.length) {
+        listingGrid.innerHTML = `<div class="col-span-full text-slate-500">No stays match your filters.</div>`;
+        return;
+      }
+      list.forEach(l => {
+        const has = (svc) => l.services.includes(svc) ? "text-emerald-600" : "text-slate-400 line-through";
+        const el = document.createElement("article");
+        el.className = "bg-white rounded-2xl shadow overflow-hidden hover:shadow-lg transition";
+        el.innerHTML = `
+          <div class="aspect-[16/10] bg-slate-100">
+            <img src="${l.img}" alt="${l.name}" class="w-full h-full object-cover" loading="lazy"/>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold">${l.name}</h3>
+              <div class="text-sm text-slate-600">₹${l.price}/night</div>
+            </div>
+            <div class="text-sm text-slate-600">${l.city} • Near ${l.hospital} • ${l.distance}</div>
+            <div class="text-xs text-slate-500 mt-1">${l.beds} • ⭐ ${l.rating}</div>
+            <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <div class="${has('nursing')}">🩺 Nursing</div>
+              <div class="${has('diet')}">🥗 Dietician</div>
+              <div class="${has('physio')}">🏃 Physiotherapy</div>
+              <div class="${has('lab')}">🧪 Lab Tests</div>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <button class="book-btn rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black"
+                data-id="${l.id}">Book</button>
+              <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100"
+                onclick="alert('Demo: share link copied!')">Share</button>
+            </div>
+          </div>
+        `;
+        listingGrid.appendChild(el);
+      });
+      $$(".book-btn", listingGrid).forEach(b => b.addEventListener("click", openBookingFor));
+    }
+
+    // Filter logic
+    function applyFilters() {
+      const location = $("#qLocation").value.trim().toLowerCase();
+      const needs = {
+        nursing: $("#fNursing").checked,
+        diet: $("#fDiet").checked,
+        physio: $("#fPhysio").checked,
+        lab: $("#fLab").checked
+      };
+      let res = LISTINGS.filter(l => {
+        const locHit = !location || l.city.toLowerCase().includes(location) || l.hospital.toLowerCase().includes(location);
+        const svcHit = Object.entries(needs).every(([k, v]) => !v || l.services.includes(k));
+        return locHit && svcHit;
+      });
+      renderListings(res);
+    }
+
+    // Tabs
+    function setTab(id) {
+      activeTab = id;
+      $$(".tab").forEach(t => t.classList.add("hidden"));
+      $("#tab-"+id).classList.remove("hidden");
+      if (id === "mystays") renderMyStays();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    // Booking Modal
+    const modal = $("#bookingModal");
+    const modalStayName = $("#modalStayName");
+    const modalStayHospital = $("#modalStayHospital");
+    const modalStayId = $("#modalStayId");
+
+    function openBookingFor(e) {
+      const id = e.currentTarget.dataset.id;
+      const l = LISTINGS.find(x => x.id === id);
+      currentListing = l;
+      modalStayId.value = l.id;
+      modalStayName.value = l.name;
+      modalStayHospital.value = l.hospital;
+
+      // Prefill dates if set in search
+      $("#modalCheckIn").value = $("#qCheckIn").value || "";
+      $("#modalCheckOut").value = $("#qCheckOut").value || "";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeBooking() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      $("#bookingForm").reset();
+    }
+
+    // Save booking to localStorage
+    function saveBooking(payload) {
+      const key = "tattvastay_bookings";
+      const curr = JSON.parse(localStorage.getItem(key) || "[]");
+      curr.push(payload);
+      localStorage.setItem(key, JSON.stringify(curr));
+    }
+
+    // Load bookings
+    function loadBookings() {
+      const key = "tattvastay_bookings";
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    }
+
+    function renderMyStays() {
+      const items = loadBookings();
+      myStaysList.innerHTML = "";
+      emptyStays.classList.toggle("hidden", items.length > 0);
+
+      items.forEach(b => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl shadow p-4";
+        const svc = b.services.length ? b.services.map(s => ({
+          nursing:"Nursing", diet:"Dietician", physio:"Physiotherapy", lab:"Lab"
+        }[s])).join(" • ") : "No add-ons";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">${b.stayName}</div>
+            <span class="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Booked</span>
+          </div>
+          <div class="text-sm text-slate-600">${b.hospital} • ${b.city}</div>
+          <div class="text-sm mt-2">📅 ${b.checkIn} → ${b.checkOut} • 👤 ${b.guest} (${b.phone})</div>
+          <div class="text-sm mt-1">🧩 Services: ${svc}</div>
+          <div class="text-xs text-slate-500 mt-1">Room: ${b.room} • Notes: ${b.notes || "-"}</div>
+          <div class="mt-3 flex gap-2">
+            <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100" onclick="alert('Demo: service scheduler coming soon')">Manage Services</button>
+            <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100" onclick="alert('Demo: invoice coming soon')">View Invoice</button>
+          </div>
+        `;
+        myStaysList.appendChild(card);
+      });
+    }
+
+    // Events
+    $("#btnSearch").addEventListener("click", applyFilters);
+    $("#btnClear").addEventListener("click", () => {
+      $("#qLocation").value = "";
+      $("#qCheckIn").value = "";
+      $("#qCheckOut").value = "";
+      $("#qGuests").value = "1";
+      $("#fNursing").checked = false;
+      $("#fDiet").checked = false;
+      $("#fPhysio").checked = false;
+      $("#fLab").checked = false;
+      renderListings(LISTINGS);
+    });
+
+    // Nav button wiring
+    $$(".nav-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    $("#mobileMenuBtn").addEventListener("click", () => $("#mobileTabs").classList.toggle("hidden"));
+
+    // Modal buttons
+    $("#openBooking").addEventListener("click", () => {
+      // open empty generic modal (choose first listing for demo)
+      currentListing = LISTINGS[0];
+      modalStayId.value = currentListing.id;
+      modalStayName.value = currentListing.name;
+      modalStayHospital.value = currentListing.hospital;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+    $("#closeBooking").addEventListener("click", closeBooking);
+    $("#cancelBooking").addEventListener("click", closeBooking);
+
+    // Form submit
+    $("#bookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentListing) return;
+      const payload = {
+        id: crypto.randomUUID(),
+        stayId: currentListing.id,
+        stayName: currentListing.name,
+        hospital: currentListing.hospital,
+        city: currentListing.city || "—",
+        checkIn: $("#modalCheckIn").value,
+        checkOut: $("#modalCheckOut").value,
+        guest: $("#modalGuest").value,
+        phone: $("#modalPhone").value,
+        services: [
+          $("#svcNursing").checked ? "nursing" : null,
+          $("#svcDiet").checked ? "diet" : null,
+          $("#svcPhysio").checked ? "physio" : null,
+          $("#svcLab").checked ? "lab" : null
+        ].filter(Boolean),
+        room: $("#modalRoom").value,
+        notes: $("#modalNotes").value
+      };
+
+      // Naive validation
+      if (!payload.checkIn || !payload.checkOut || !payload.guest || !payload.phone) {
+        alert("Please fill all required fields.");
+        return;
+      }
+
+      saveBooking(payload);
+      closeBooking();
+      setTab("mystays");
+      alert("Booking added to ‘My Stays’ (demo).");
+    });
+
+    // Clear bookings
+    $("#clearBookings").addEventListener("click", () => {
+      localStorage.removeItem("tattvastay_bookings");
+      renderMyStays();
+    });
+
+    // Init
+    renderListings(LISTINGS);
+  </script>
+</body>
+</html>
