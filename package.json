@@ -1,0 +1,8 @@
+{
+  "name": "tattavastay",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@vercel/postgres": "^0.8.0"
+  }
+}

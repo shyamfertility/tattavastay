@@ -48,6 +48,13 @@
       </nav>
 
       <div class="flex items-center gap-3">
+        <div id="userBadge" class="hidden items-center gap-2 text-sm text-slate-600">
+          <span id="userNameLabel" class="font-medium"></span>
+          <button id="logoutBtn" class="rounded-xl px-3 py-1 border border-slate-300 hover:bg-slate-100">Logout</button>
+        </div>
+        <button id="openAuth" class="rounded-xl px-4 py-2 border border-slate-300 hover:bg-slate-100">
+          Login / Sign Up
+        </button>
         <button id="openBooking" class="hidden md:inline-flex rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black transition">
           Quick Book
         </button>
@@ -147,11 +154,87 @@
     <!-- My Stays -->
     <section id="tab-mystays" class="tab hidden fade-in">
       <div class="flex items-end justify-between gap-4 mb-4">
-        <h2 class="text-xl font-semibold">My Stays & Services</h2>
-        <button id="clearBookings" class="text-sm underline text-slate-600 hover:text-slate-900">Clear all (demo)</button>
+        <div>
+          <h2 class="text-xl font-semibold">My Stays & Healing Preferences</h2>
+          <p class="text-sm text-slate-500" id="userGreeting" ></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="downloadReservations" class="hidden text-sm rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100">
+            Download Reservations (.xlsx)
+          </button>
+          <button id="downloadProfile" class="hidden text-sm rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100">
+            Download Preferences (.xlsx)
+          </button>
+          <button id="clearBookings" class="text-sm underline text-slate-600 hover:text-slate-900">Clear all (demo)</button>
+        </div>
       </div>
-      <div id="myStaysList" class="space-y-4"></div>
-      <p id="emptyStays" class="text-slate-500">No bookings yet. Explore stays and click “Book”.</p>
+
+      <div id="loginReminder" class="bg-white border border-slate-200 rounded-2xl p-6 shadow hidden">
+        <div class="font-semibold">Log in to view your stays</div>
+        <p class="text-sm text-slate-600 mt-2">
+          Bookings, past stays, and personalised healing preferences appear here once you log in with your WhatsApp number.
+        </p>
+        <button id="loginFromReminder" class="mt-4 rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black">
+          Login / Sign Up
+        </button>
+      </div>
+
+      <div id="myStaysContent" class="hidden space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold">Healing Preferences</h3>
+              <p class="text-sm text-slate-600">Tailor upcoming stays so we can pre-fill the booking form for you.</p>
+            </div>
+            <button id="resetPreferences" class="text-sm underline text-slate-600 hover:text-slate-900">Reset</button>
+          </div>
+          <form id="preferencesForm" class="grid gap-4 md:grid-cols-2">
+            <label class="text-sm text-slate-600">
+              Preferred City / Hospital Area
+              <input id="prefCity" type="text" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" placeholder="Bengaluru, JP Nagar" />
+            </label>
+            <label class="text-sm text-slate-600">
+              Preferred Room Type
+              <select id="prefRoom" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900">
+                <option value="">Select room</option>
+                <option>Studio Care</option>
+                <option>1BHK Recovery</option>
+                <option>2BHK Family</option>
+                <option>Premium Suite</option>
+              </select>
+            </label>
+            <fieldset class="md:col-span-2">
+              <legend class="text-sm text-slate-600">Services you always need</legend>
+              <div class="mt-2 grid sm:grid-cols-4 gap-2 text-sm">
+                <label class="inline-flex items-center gap-2"><input id="prefSvcNursing" type="checkbox" class="rounded border-slate-300" />Nursing</label>
+                <label class="inline-flex items-center gap-2"><input id="prefSvcDiet" type="checkbox" class="rounded border-slate-300" />Dietician</label>
+                <label class="inline-flex items-center gap-2"><input id="prefSvcPhysio" type="checkbox" class="rounded border-slate-300" />Physiotherapy</label>
+                <label class="inline-flex items-center gap-2"><input id="prefSvcLab" type="checkbox" class="rounded border-slate-300" />Lab Tests</label>
+              </div>
+            </fieldset>
+            <label class="md:col-span-2 text-sm text-slate-600">
+              Notes for every stay
+              <textarea id="prefNotes" rows="2" class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" placeholder="Wheelchair access, diet restrictions, rehab schedule…"></textarea>
+            </label>
+            <div class="md:col-span-2 flex items-center justify-end">
+              <button type="submit" class="rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black">Save Preferences</button>
+            </div>
+          </form>
+          <p id="prefsSaved" class="hidden text-sm text-emerald-600 mt-2">Preferences updated.</p>
+        </section>
+
+        <section>
+          <h3 class="font-semibold text-lg mb-3">Upcoming & In-progress Stays</h3>
+          <div id="currentStays" class="space-y-4"></div>
+          <p id="noCurrentStays" class="text-sm text-slate-500">No current reservations. Book a stay to see it here.</p>
+        </section>
+
+        <section>
+          <h3 class="font-semibold text-lg mb-3">Past Stays</h3>
+          <div id="pastStays" class="space-y-4"></div>
+          <p id="noPastStays" class="text-sm text-slate-500">You have not completed any stays yet.</p>
+        </section>
+      </div>
     </section>
 
     <!-- About -->
@@ -270,6 +353,75 @@
     </div>
   </div>
 
+  <!-- Auth Modal -->
+  <div id="authModal" class="fixed inset-0 bg-black/40 hidden items-end md:items-center justify-center p-4 z-50">
+    <div class="bg-white w-full md:max-w-xl rounded-2xl shadow-xl slide-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b">
+        <div class="font-semibold" id="authModalTitle">Welcome back</div>
+        <button id="closeAuth" class="rounded-lg px-2 py-1 hover:bg-slate-100" aria-label="Close">✕</button>
+      </div>
+
+      <div class="px-5 py-4 space-y-4">
+        <div class="flex gap-2 bg-slate-100 rounded-xl p-1 text-sm font-medium">
+          <button id="authLoginTab" data-mode="login" class="auth-tab grow rounded-lg px-3 py-2 text-slate-600">Login</button>
+          <button id="authSignupTab" data-mode="signup" class="auth-tab grow rounded-lg px-3 py-2 text-slate-600">Sign Up</button>
+        </div>
+
+        <form id="authForm" class="space-y-4" data-mode="login">
+          <div id="loginFields" class="space-y-3">
+            <label class="text-sm text-slate-600 w-full">
+              Username
+              <input id="loginUsername" type="text" required placeholder="yourname"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="username"/>
+            </label>
+            <label class="text-sm text-slate-600 w-full">
+              Password
+              <input id="loginPassword" type="password" required placeholder="••••••••"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="current-password"/>
+            </label>
+          </div>
+
+          <div id="signupFields" class="space-y-3 hidden">
+            <label class="text-sm text-slate-600 w-full">
+              Full Name
+              <input id="signupName" type="text" placeholder="For example, Priya"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="name"/>
+            </label>
+            <label class="text-sm text-slate-600 w-full">
+              Contact Number (optional)
+              <input id="signupPhone" type="tel" placeholder="+91-98765-43210"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="tel"/>
+            </label>
+            <label class="text-sm text-slate-600 w-full">
+              Choose a Username
+              <input id="signupUsername" type="text" required placeholder="yourname"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="username"/>
+            </label>
+            <label class="text-sm text-slate-600 w-full">
+              Create Password
+              <input id="signupPassword" type="password" required placeholder="At least 6 characters"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="new-password" minlength="6"/>
+            </label>
+            <label class="text-sm text-slate-600 w-full">
+              Confirm Password
+              <input id="signupConfirm" type="password" required placeholder="Repeat password"
+                     class="mt-1 w-full rounded-xl border-slate-300 focus:border-slate-900 focus:ring-slate-900" autocomplete="new-password" minlength="6"/>
+            </label>
+          </div>
+
+          <div class="text-xs text-slate-500" id="authHelperText">Use your TattvaStay account credentials.</div>
+
+          <div class="flex justify-end gap-2">
+            <button type="submit" class="rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black">Continue</button>
+          </div>
+        </form>
+
+        <div id="authStatus" class="text-sm text-emerald-600 hidden"></div>
+        <div id="authError" class="text-sm text-rose-600 hidden"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="border-t border-slate-200 py-10 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6">
@@ -304,12 +456,14 @@
   </footer>
 
   <!-- Demo Data & App Script -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     const $ = (q, parent=document) => parent.querySelector(q);
     const $$ = (q, parent=document) => Array.from(parent.querySelectorAll(q));
-
-    // Demo listing data (extend/replace with API later)
-    const LISTINGS = [
+    
+    // Fallback demo listing data (used if Excel fails to load)
+    let LISTINGS = [];
+    const FALLBACK_LISTINGS = [
       {
         id: "BLR-JPN-101",
         name: "JP Nagar Healing Studio",
@@ -369,29 +523,779 @@
         beds: "Studio",
         img: "https://images.unsplash.com/photo-1616596878578-c3b2b6c5fa79?q=80&w=1200&auto=format&fit=crop",
         services: ["nursing", "physio"]
+      },
+      {
+        id: "GOA-PNJ-410",
+        name: "Panaji Serenity Villa",
+        city: "Goa",
+        hospital: "Manipal Hospital Goa",
+        distance: "2.0 km",
+        price: 6499,
+        rating: 4.9,
+        beds: "Villa",
+        img: "https://images.unsplash.com/photo-1600607687920-4ce9ce6f56c5?q=80&w=1200&auto=format&fit=crop",
+        services: ["nursing", "diet", "lab"]
+      },
+      {
+        id: "CHE-ADB-515",
+        name: "Adyar Rehab Residency",
+        city: "Chennai",
+        hospital: "Fortis Malar",
+        distance: "1.0 km",
+        price: 3499,
+        rating: 4.4,
+        beds: "1BHK",
+        img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?q=80&w=1200&auto=format&fit=crop",
+        services: ["physio", "lab"]
       }
     ];
-
-    // State
+    
+    // State & session
+    const STORAGE_KEYS = {
+      BOOKINGS: "tattvastay_bookings",
+      USERS: "tattvastay_users",
+      SESSION: "tattvastay_session"
+    };
+    
     let activeTab = "explore";
     let currentListing = null;
-
+    let currentUser = null;
+    let pendingBookingId = null;
+    let prefsToastTimer = null;
+    let authMode = "login";
+    
     // Elements
     const listingGrid = $("#listingGrid");
-    const myStaysList = $("#myStaysList");
-    const emptyStays = $("#emptyStays");
     const yr = $("#yr");
     yr.textContent = new Date().getFullYear();
-
-    // Render listings
-    function renderListings(list=LISTINGS) {
+    
+    const openAuthBtn = $("#openAuth");
+    const userBadge = $("#userBadge");
+    const userNameLabel = $("#userNameLabel");
+    const logoutBtn = $("#logoutBtn");
+    const openBookingBtn = $("#openBooking");
+    const mobileMenuBtn = $("#mobileMenuBtn");
+    
+    const loginReminder = $("#loginReminder");
+    const loginFromReminder = $("#loginFromReminder");
+    const myStaysContent = $("#myStaysContent");
+    const userGreeting = $("#userGreeting");
+    const currentStaysWrap = $("#currentStays");
+    const pastStaysWrap = $("#pastStays");
+    const noCurrentStays = $("#noCurrentStays");
+    const noPastStays = $("#noPastStays");
+    const downloadReservationsBtn = $("#downloadReservations");
+    const downloadProfileBtn = $("#downloadProfile");
+    const clearBookingsBtn = $("#clearBookings");
+    
+    const preferencesForm = $("#preferencesForm");
+    const prefsSaved = $("#prefsSaved");
+    const resetPreferencesBtn = $("#resetPreferences");
+    const prefCity = $("#prefCity");
+    const prefRoom = $("#prefRoom");
+    const prefSvcNursing = $("#prefSvcNursing");
+    const prefSvcDiet = $("#prefSvcDiet");
+    const prefSvcPhysio = $("#prefSvcPhysio");
+    const prefSvcLab = $("#prefSvcLab");
+    const prefNotes = $("#prefNotes");
+    
+    const modal = $("#bookingModal");
+    const modalStayName = $("#modalStayName");
+    const modalStayHospital = $("#modalStayHospital");
+    const modalStayId = $("#modalStayId");
+    const bookingForm = $("#bookingForm");
+    const modalCheckIn = $("#modalCheckIn");
+    const modalCheckOut = $("#modalCheckOut");
+    const modalGuest = $("#modalGuest");
+    const modalPhone = $("#modalPhone");
+    const svcNursing = $("#svcNursing");
+    const svcDiet = $("#svcDiet");
+    const svcPhysio = $("#svcPhysio");
+    const svcLab = $("#svcLab");
+    const modalRoom = $("#modalRoom");
+    const modalNotes = $("#modalNotes");
+    const closeBookingBtn = $("#closeBooking");
+    const cancelBookingBtn = $("#cancelBooking");
+    
+    const authModal = $("#authModal");
+    const authModalTitle = $("#authModalTitle");
+    const closeAuthBtn = $("#closeAuth");
+    const authForm = $("#authForm");
+    const loginFields = $("#loginFields");
+    const signupFields = $("#signupFields");
+    const authLoginTab = $("#authLoginTab");
+    const authSignupTab = $("#authSignupTab");
+    const loginUsernameInput = $("#loginUsername");
+    const loginPasswordInput = $("#loginPassword");
+    const signupNameInput = $("#signupName");
+    const signupPhoneInput = $("#signupPhone");
+    const signupUsernameInput = $("#signupUsername");
+    const signupPasswordInput = $("#signupPassword");
+    const signupConfirmInput = $("#signupConfirm");
+    const authHelperText = $("#authHelperText");
+    const authStatus = $("#authStatus");
+    const authError = $("#authError");
+    
+    const SERVICE_LABELS = {
+      nursing: "Nursing",
+      diet: "Dietician",
+      physio: "Physiotherapy",
+      lab: "Lab Tests"
+    };
+    
+    function randomId(prefix = "id") {
+      try {
+        if (self.crypto?.randomUUID) return self.crypto.randomUUID();
+      } catch {
+        // ignore
+      }
+      return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+    
+    function sanitizeUsername(username) {
+      return String(username || "").trim();
+    }
+    
+    function normalizePhone(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "";
+      const digits = raw.replace(/[^0-9]/g, "");
+      if (!digits) return "";
+      if (raw.startsWith("+")) return `+${digits}`;
+      if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+      if (digits.length === 10) return `+91${digits}`;
+      return `+${digits}`;
+    }
+    
+    function formatPhone(value) {
+      const norm = normalizePhone(value);
+      if (!norm) return "";
+      if (norm.startsWith("+91") && norm.length === 13) {
+        return `+91-${norm.slice(3, 8)}-${norm.slice(8)}`;
+      }
+      return norm;
+    }
+    
+    function toHex(buffer) {
+      return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    
+    async function hashPassword(password) {
+      const text = String(password || "");
+      const encoder = new TextEncoder();
+      try {
+        if (self.crypto?.subtle) {
+          const digest = await self.crypto.subtle.digest("SHA-256", encoder.encode(text));
+          return toHex(digest);
+        }
+      } catch (err) {
+        console.warn("hashPassword fallback", err);
+      }
+      return btoa(text);
+    }
+    
+    function loadUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+    
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+    
+    function findLocalUserById(id) {
+      if (!id) return undefined;
+      return loadUsers().find(u => u.id === id);
+    }
+    
+    function findLocalUserByUsername(username) {
+      const key = sanitizeUsername(username).toLowerCase();
+      if (!key) return undefined;
+      return loadUsers().find(u => u.usernameLower === key);
+    }
+    
+    function getDefaultPreferences() {
+      return {
+        city: "",
+        room: "",
+        services: [],
+        notes: ""
+      };
+    }
+    
+    function parsePreferences(value) {
+      if (!value) return getDefaultPreferences();
+      if (Array.isArray(value)) {
+        return { ...getDefaultPreferences(), services: value.filter(Boolean) };
+      }
+      if (typeof value === "string") {
+        try {
+          const parsed = JSON.parse(value);
+          return { ...getDefaultPreferences(), ...parsed };
+        } catch {
+          return { ...getDefaultPreferences(), notes: value };
+        }
+      }
+      if (typeof value === "object") {
+        return { ...getDefaultPreferences(), ...value };
+      }
+      return getDefaultPreferences();
+    }
+    
+    function setAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "login";
+      authForm.dataset.mode = authMode;
+      loginFields.classList.toggle("hidden", authMode !== "login");
+      signupFields.classList.toggle("hidden", authMode !== "signup");
+      authLoginTab.classList.toggle("bg-slate-900", authMode === "login");
+      authLoginTab.classList.toggle("text-white", authMode === "login");
+      authLoginTab.classList.toggle("text-slate-600", authMode !== "login");
+      authSignupTab.classList.toggle("bg-slate-900", authMode === "signup");
+      authSignupTab.classList.toggle("text-white", authMode === "signup");
+      authSignupTab.classList.toggle("text-slate-600", authMode !== "signup");
+      authModalTitle.textContent = authMode === "login" ? "Welcome back" : "Create your TattvaStay account";
+      authHelperText.textContent = authMode === "login"
+        ? "Login with the username and password you set during sign up."
+        : "Choose a username and password to manage your healing stays.";
+      showAuthError("");
+      showAuthStatus("");
+    }
+    
+    function resetAuthForm(options = {}) {
+      authForm.reset();
+      setAuthMode(options.mode || "login");
+      if (options.username && authMode === "login") {
+        loginUsernameInput.value = options.username;
+      }
+    }
+    
+    function openAuthModal(options = {}) {
+      resetAuthForm(options);
+      authModal.classList.remove("hidden");
+      authModal.classList.add("flex");
+      setTimeout(() => {
+        if (authMode === "login") {
+          loginUsernameInput.focus();
+        } else {
+          signupUsernameInput.focus();
+        }
+      }, 20);
+    }
+    
+    function closeAuthModal() {
+      authModal.classList.add("hidden");
+      authModal.classList.remove("flex");
+      authForm.reset();
+    }
+    
+    function showAuthError(message) {
+      if (!message) {
+        authError.classList.add("hidden");
+        authError.textContent = "";
+        return;
+      }
+      authError.textContent = message;
+      authError.classList.remove("hidden");
+    }
+    
+    function showAuthStatus(message) {
+      if (!message) {
+        authStatus.classList.add("hidden");
+        authStatus.textContent = "";
+        return;
+      }
+      authStatus.textContent = message;
+      authStatus.classList.remove("hidden");
+    }
+    
+    async function registerUserLocal({ name, phone, username, password }) {
+      const usernameClean = sanitizeUsername(username);
+      if (!usernameClean) {
+        throw new Error("Username is required.");
+      }
+      const usernameLower = usernameClean.toLowerCase();
+      if (findLocalUserByUsername(usernameLower)) {
+        const err = new Error("Username already exists");
+        err.code = "USERNAME_EXISTS";
+        throw err;
+      }
+      const passwordHash = await hashPassword(password);
+      const now = new Date().toISOString();
+      const user = {
+        id: randomId("user"),
+        username: usernameClean,
+        usernameLower,
+        name: name || "",
+        phone: phone || "",
+        phoneNormalized: normalizePhone(phone),
+        passwordHash,
+        createdAt: now,
+        updatedAt: now,
+        lastLoginAt: now,
+        preferences: getDefaultPreferences()
+      };
+      const users = loadUsers();
+      users.push(user);
+      saveUsers(users);
+      return user;
+    }
+    
+    async function loginUserLocal(username, password) {
+      const user = findLocalUserByUsername(username);
+      if (!user) {
+        const err = new Error("Account not found");
+        err.code = "NOT_FOUND";
+        throw err;
+      }
+      const passwordHash = await hashPassword(password);
+      if (user.passwordHash !== passwordHash) {
+        const err = new Error("Incorrect password");
+        err.code = "INVALID_CREDENTIALS";
+        throw err;
+      }
+      user.lastLoginAt = new Date().toISOString();
+      user.updatedAt = user.lastLoginAt;
+      updateLocalUserRecord(user);
+      return user;
+    }
+    
+    function updateLocalUserRecord(user) {
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.id === user.id);
+      if (idx >= 0) {
+        users[idx] = { ...users[idx], ...user };
+        saveUsers(users);
+      }
+    }
+    
+    async function syncUserFromRemote(remoteUser, options = {}) {
+      if (!remoteUser) return null;
+      const username = sanitizeUsername(remoteUser.username || remoteUser.userName || "");
+      const usernameLower = username.toLowerCase();
+      const prefs = parsePreferences(remoteUser.preferences || remoteUser.prefs);
+      const base = {
+        id: remoteUser.id || remoteUser.userId || randomId("user"),
+        username,
+        usernameLower,
+        name: remoteUser.name || "",
+        phone: remoteUser.phone || "",
+        phoneNormalized: normalizePhone(remoteUser.phone),
+        preferences: prefs,
+        createdAt: remoteUser.createdAt || remoteUser.created_at || new Date().toISOString(),
+        updatedAt: remoteUser.updatedAt || remoteUser.updated_at || new Date().toISOString(),
+        lastLoginAt: remoteUser.lastLoginAt || remoteUser.last_login_at || new Date().toISOString()
+      };
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.id === base.id || u.usernameLower === usernameLower);
+      const existing = idx >= 0 ? users[idx] : null;
+      const merged = {
+        ...existing,
+        ...base
+      };
+      if (options.password) {
+        merged.passwordHash = await hashPassword(options.password);
+      } else if (existing?.passwordHash) {
+        merged.passwordHash = existing.passwordHash;
+      }
+      if (idx >= 0) {
+        users[idx] = merged;
+      } else {
+        users.push(merged);
+      }
+      saveUsers(users);
+      return merged;
+    }
+    
+    async function registerUserRemote(user, password) {
+      try {
+        const res = await fetch("/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: user.id,
+            username: user.username,
+            name: user.name,
+            phone: user.phone,
+            password
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const error = new Error(err.message || "Registration failed");
+          error.code = err.code || (res.status === 409 ? "USERNAME_EXISTS" : "REMOTE_ERROR");
+          throw error;
+        }
+        const data = await res.json();
+        return data.user || data;
+      } catch (err) {
+        throw err;
+      }
+    }
+    
+    async function loginUserRemote(username, password) {
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const error = new Error(err.message || "Login failed");
+          error.code = err.code || (res.status === 401 ? "INVALID_CREDENTIALS" : "REMOTE_ERROR");
+          throw error;
+        }
+        const data = await res.json();
+        return data.user || data;
+      } catch (err) {
+        throw err;
+      }
+    }
+    
+    async function fetchUserRemoteById(id) {
+      if (!id) return null;
+      try {
+        const res = await fetch(`/api/users?id=${encodeURIComponent(id)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.user || data;
+      } catch (err) {
+        console.warn("fetchUserRemoteById failed", err);
+        return null;
+      }
+    }
+    
+    async function updateUserRemote(id, data) {
+      if (!id) return null;
+      try {
+        const res = await fetch(`/api/users/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          const error = new Error(err.message || "Update failed");
+          error.code = err.code || "REMOTE_ERROR";
+          throw error;
+        }
+        const payload = await res.json();
+        return payload.user || payload;
+      } catch (err) {
+        console.warn("updateUserRemote failed", err);
+        throw err;
+      }
+    }
+    
+    async function logActivityRemote(event) {
+      try {
+        await fetch("/api/activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(event)
+        });
+      } catch (err) {
+        console.warn("logActivityRemote failed", err);
+      }
+    }
+    
+    function recordActivity(type, detail = {}) {
+      const event = {
+        type,
+        userId: detail.userId || currentUser?.id || null,
+        detail,
+        occurredAt: new Date().toISOString()
+      };
+      void logActivityRemote(event);
+    }
+    
+    function persistSession(user) {
+      if (!user?.id) return;
+      localStorage.setItem(
+        STORAGE_KEYS.SESSION,
+        JSON.stringify({ userId: user.id, username: user.username, savedAt: Date.now() })
+      );
+    }
+    
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+    }
+    
+    async function hydrateSession() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
+        if (!raw?.userId) return;
+        let user = findLocalUserById(raw.userId);
+        if (!user) {
+          const remote = await fetchUserRemoteById(raw.userId);
+          if (remote) {
+            user = await syncUserFromRemote(remote);
+          }
+        }
+        if (user) {
+          currentUser = user;
+          updateUserUi();
+        } else {
+          clearSession();
+        }
+      } catch (err) {
+        console.warn("hydrateSession failed", err);
+      }
+    }
+    
+    function hidePrefsToast() {
+      if (prefsToastTimer) {
+        clearTimeout(prefsToastTimer);
+        prefsToastTimer = null;
+      }
+      if (prefsSaved) prefsSaved.classList.add("hidden");
+    }
+    
+    function showPrefsToast(message = "Preferences updated.") {
+      if (!prefsSaved) return;
+      hidePrefsToast();
+      prefsSaved.textContent = message;
+      prefsSaved.classList.remove("hidden");
+      prefsToastTimer = setTimeout(() => prefsSaved.classList.add("hidden"), 2500);
+    }
+    
+    function loadPreferencesIntoForm() {
+      if (!currentUser || !preferencesForm) return;
+      const prefs = { ...getDefaultPreferences(), ...(currentUser.preferences || {}) };
+      prefCity.value = prefs.city || "";
+      prefRoom.value = prefs.room || "";
+      prefSvcNursing.checked = prefs.services.includes("nursing");
+      prefSvcDiet.checked = prefs.services.includes("diet");
+      prefSvcPhysio.checked = prefs.services.includes("physio");
+      prefSvcLab.checked = prefs.services.includes("lab");
+      prefNotes.value = prefs.notes || "";
+      if (prefs.city) $("#qLocation").value = prefs.city;
+    }
+    
+    function gatherPreferencesFromForm() {
+      const services = [
+        prefSvcNursing.checked ? "nursing" : null,
+        prefSvcDiet.checked ? "diet" : null,
+        prefSvcPhysio.checked ? "physio" : null,
+        prefSvcLab.checked ? "lab" : null
+      ].filter(Boolean);
+      return {
+        city: prefCity.value.trim(),
+        room: prefRoom.value,
+        services,
+        notes: prefNotes.value.trim()
+      };
+    }
+    
+    function updateUserUi() {
+      const loggedIn = Boolean(currentUser?.id);
+      if (openAuthBtn) openAuthBtn.classList.toggle("hidden", loggedIn);
+      if (userBadge) {
+        userBadge.classList.toggle("hidden", !loggedIn);
+        if (loggedIn) userBadge.classList.add("flex");
+      }
+      if (logoutBtn) logoutBtn.classList.toggle("hidden", !loggedIn);
+      if (userNameLabel) {
+        userNameLabel.textContent = loggedIn
+          ? (currentUser.name || currentUser.username || "")
+          : "";
+      }
+      if (userGreeting) {
+        userGreeting.textContent = loggedIn
+          ? `Signed in as ${currentUser.name || currentUser.username}.`
+          : "";
+      }
+      if (loginReminder) loginReminder.classList.toggle("hidden", loggedIn);
+      if (myStaysContent) myStaysContent.classList.toggle("hidden", !loggedIn);
+      if (downloadProfileBtn) downloadProfileBtn.classList.toggle("hidden", !loggedIn);
+      const bookingsCount = loggedIn ? getUserBookings().length : 0;
+      if (downloadReservationsBtn) downloadReservationsBtn.classList.toggle("hidden", !loggedIn || bookingsCount === 0);
+      if (clearBookingsBtn) clearBookingsBtn.classList.toggle("hidden", !loggedIn || bookingsCount === 0);
+      if (!loggedIn && preferencesForm) {
+        preferencesForm.reset();
+        hidePrefsToast();
+      }
+      if (loggedIn) loadPreferencesIntoForm();
+      if (activeTab === "mystays") renderMyStays();
+    }
+    
+    function ensureLoggedIn(action) {
+      if (currentUser?.id) return true;
+      if (action?.type === "booking" && action.listingId) {
+        pendingBookingId = action.listingId;
+      }
+      openAuthModal({ mode: "login" });
+      return false;
+    }
+    
+    function launchBooking(listingId) {
+      const listing = LISTINGS.find(x => x.id === listingId);
+      if (!listing) {
+        alert("That stay is no longer available. Please refresh the listings.");
+        return;
+      }
+      currentListing = listing;
+      modalStayId.value = listing.id;
+      modalStayName.value = listing.name;
+      modalStayHospital.value = listing.hospital;
+      modalCheckIn.value = $("#qCheckIn").value || "";
+      modalCheckOut.value = $("#qCheckOut").value || "";
+      prefillBookingWithPreferences();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+    
+    function prefillBookingWithPreferences() {
+      if (!currentUser) return;
+      modalGuest.value = modalGuest.value || currentUser.name || "";
+      modalPhone.value = modalPhone.value || currentUser.phone || formatPhone(currentUser.phone);
+      const prefs = currentUser.preferences || getDefaultPreferences();
+      svcNursing.checked = prefs.services?.includes("nursing") || false;
+      svcDiet.checked = prefs.services?.includes("diet") || false;
+      svcPhysio.checked = prefs.services?.includes("physio") || false;
+      svcLab.checked = prefs.services?.includes("lab") || false;
+      if (prefs.room) modalRoom.value = prefs.room;
+      if (prefs.notes && !modalNotes.value) modalNotes.value = prefs.notes;
+    }
+    
+    function closeBooking() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      bookingForm.reset();
+      currentListing = null;
+    }
+    
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+    
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(list));
+    }
+    
+    function saveBooking(payload) {
+      const list = loadBookings();
+      list.push(payload);
+      saveBookings(list);
+    }
+    
+    function getUserBookings() {
+      if (!currentUser?.id) return [];
+      const all = loadBookings();
+      return all.filter(b => {
+        if (b.userId && b.userId === currentUser.id) return true;
+        if (b.userPhone) {
+          return normalizePhone(b.userPhone) && normalizePhone(b.userPhone) === normalizePhone(currentUser.phone);
+        }
+        return false;
+      });
+    }
+    
+    function parseLocalDate(value) {
+      if (!value) return null;
+      const dt = new Date(`${value}T00:00:00`);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+    
+    function formatDisplayDate(value) {
+      if (!value) return "—";
+      const dt = new Date(value);
+      if (Number.isNaN(dt.getTime())) return value;
+      return dt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+    
+    function getBookingStatus(booking) {
+      const today = new Date();
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      const checkIn = parseLocalDate(booking.checkIn);
+      const checkOut = parseLocalDate(booking.checkOut);
+      if (checkIn && startOfToday < checkIn.getTime()) return "Upcoming";
+      if (checkIn && checkOut && startOfToday >= checkIn.getTime() && startOfToday <= checkOut.getTime()) return "In progress";
+      return "Completed";
+    }
+    
+    function statusBadgeClass(status) {
+      switch (status) {
+        case "Upcoming":
+          return "bg-sky-50 text-sky-700 border border-sky-200";
+        case "In progress":
+          return "bg-emerald-50 text-emerald-700 border-emerald-200 border";
+        default:
+          return "bg-slate-100 text-slate-600 border border-slate-200";
+      }
+    }
+    
+    function describeServices(services = []) {
+      if (!services.length) return "No add-ons";
+      return services.map(s => SERVICE_LABELS[s] || s).join(" • ");
+    }
+    
+    function buildBookingCard(booking) {
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-2xl shadow p-4 border border-slate-200";
+      const status = getBookingStatus(booking);
+      const services = describeServices(booking.services || []);
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold">${booking.stayName}</div>
+            <div class="text-sm text-slate-600">${booking.hospital} • ${booking.city || "—"}</div>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-full ${statusBadgeClass(status)}">${status}</span>
+        </div>
+        <div class="text-sm mt-2">📅 ${booking.checkIn} → ${booking.checkOut}</div>
+        <div class="text-sm mt-1">👤 ${booking.guest || "—"} (${formatPhone(booking.phone) || "—"})</div>
+        <div class="text-sm mt-1">🧩 Services: ${services}</div>
+        <div class="text-xs text-slate-500 mt-1">Room: ${booking.room || "-"} • Notes: ${booking.notes || "-"}</div>
+        <div class="text-xs text-slate-400 mt-2">Booked on ${formatDisplayDate(booking.createdAt)}</div>
+      `;
+      return card;
+    }
+    
+    function renderMyStays() {
+      if (!currentUser) {
+        if (downloadReservationsBtn) downloadReservationsBtn.classList.add("hidden");
+        if (clearBookingsBtn) clearBookingsBtn.classList.add("hidden");
+        return;
+      }
+      const bookings = getUserBookings();
+      const today = new Date();
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      const current = [];
+      const past = [];
+      bookings.forEach(b => {
+        const checkOut = parseLocalDate(b.checkOut);
+        if (checkOut && checkOut.getTime() < startOfToday) past.push(b);
+        else current.push(b);
+      });
+      current.sort((a, b) => new Date(`${a.checkIn}T00:00:00`) - new Date(`${b.checkIn}T00:00:00`));
+      past.sort((a, b) => new Date(`${b.checkOut}T00:00:00`) - new Date(`${a.checkOut}T00:00:00`));
+      currentStaysWrap.innerHTML = "";
+      pastStaysWrap.innerHTML = "";
+      current.forEach(b => currentStaysWrap.appendChild(buildBookingCard(b)));
+      past.forEach(b => pastStaysWrap.appendChild(buildBookingCard(b)));
+      noCurrentStays.classList.toggle("hidden", current.length > 0);
+      noPastStays.classList.toggle("hidden", past.length > 0);
+      if (downloadReservationsBtn) downloadReservationsBtn.classList.toggle("hidden", bookings.length === 0);
+      if (clearBookingsBtn) clearBookingsBtn.classList.toggle("hidden", bookings.length === 0);
+    }
+    
+    function renderListings(list = LISTINGS) {
       listingGrid.innerHTML = "";
       if (!list.length) {
-        listingGrid.innerHTML = `<div class="col-span-full text-slate-500">No stays match your filters.</div>`;
+        listingGrid.innerHTML = `<div class="col-span-full text-slate-500">No stays match your filters or the data source has no entries.</div>`;
         return;
       }
       list.forEach(l => {
-        const has = (svc) => l.services.includes(svc) ? "text-emerald-600" : "text-slate-400 line-through";
+        const services = Array.isArray(l.services) ? l.services : [];
+        const has = svc => services.includes(svc) ? "text-emerald-600" : "text-slate-400 line-through";
         const el = document.createElement("article");
         el.className = "bg-white rounded-2xl shadow overflow-hidden hover:shadow-lg transition";
         el.innerHTML = `
@@ -412,10 +1316,8 @@
               <div class="${has('lab')}">🧪 Lab Tests</div>
             </div>
             <div class="mt-4 flex items-center justify-between">
-              <button class="book-btn rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black"
-                data-id="${l.id}">Book</button>
-              <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100"
-                onclick="alert('Demo: share link copied!')">Share</button>
+              <button class="book-btn rounded-xl px-4 py-2 bg-slate-900 text-white hover:bg-black" data-id="${l.id}">Book</button>
+              <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100" onclick="alert('Demo: share link copied!')">Share</button>
             </div>
           </div>
         `;
@@ -423,8 +1325,7 @@
       });
       $$(".book-btn", listingGrid).forEach(b => b.addEventListener("click", openBookingFor));
     }
-
-    // Filter logic
+    
     function applyFilters() {
       const location = $("#qLocation").value.trim().toLowerCase();
       const needs = {
@@ -433,169 +1334,375 @@
         physio: $("#fPhysio").checked,
         lab: $("#fLab").checked
       };
-      let res = LISTINGS.filter(l => {
-        const locHit = !location || l.city.toLowerCase().includes(location) || l.hospital.toLowerCase().includes(location);
-        const svcHit = Object.entries(needs).every(([k, v]) => !v || l.services.includes(k));
+      const res = LISTINGS.filter(l => {
+        const city = (l.city || "").toLowerCase();
+        const hospital = (l.hospital || "").toLowerCase();
+        const locHit = !location || city.includes(location) || hospital.includes(location);
+        const svcHit = Object.entries(needs).every(([k, v]) => !v || (l.services || []).includes(k));
         return locHit && svcHit;
       });
       renderListings(res);
     }
-
-    // Tabs
+    
     function setTab(id) {
       activeTab = id;
       $$(".tab").forEach(t => t.classList.add("hidden"));
-      $("#tab-"+id).classList.remove("hidden");
+      $("#tab-" + id).classList.remove("hidden");
       if (id === "mystays") renderMyStays();
-      window.scrollTo({top: 0, behavior: "smooth"});
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    // Booking Modal
-    const modal = $("#bookingModal");
-    const modalStayName = $("#modalStayName");
-    const modalStayHospital = $("#modalStayHospital");
-    const modalStayId = $("#modalStayId");
-
-    function openBookingFor(e) {
-      const id = e.currentTarget.dataset.id;
-      const l = LISTINGS.find(x => x.id === id);
-      currentListing = l;
-      modalStayId.value = l.id;
-      modalStayName.value = l.name;
-      modalStayHospital.value = l.hospital;
-
-      // Prefill dates if set in search
-      $("#modalCheckIn").value = $("#qCheckIn").value || "";
-      $("#modalCheckOut").value = $("#qCheckOut").value || "";
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+    
+    function openBookingFor(event) {
+      const id = event.currentTarget.dataset.id;
+      if (!ensureLoggedIn({ type: "booking", listingId: id })) return;
+      launchBooking(id);
     }
-
-    function closeBooking() {
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      $("#bookingForm").reset();
+    
+    function openQuickBooking() {
+      if (!LISTINGS.length) {
+        alert("Listings are still loading. Please try again in a moment.");
+        return;
+      }
+      const id = LISTINGS[0].id;
+      if (!ensureLoggedIn({ type: "booking", listingId: id })) return;
+      launchBooking(id);
     }
-
-    // Save booking to localStorage
-    function saveBooking(payload) {
-      const key = "tattvastay_bookings";
-      const curr = JSON.parse(localStorage.getItem(key) || "[]");
-      curr.push(payload);
-      localStorage.setItem(key, JSON.stringify(curr));
-    }
-
-    // Load bookings
-    function loadBookings() {
-      const key = "tattvastay_bookings";
-      return JSON.parse(localStorage.getItem(key) || "[]");
-    }
-
-    function renderMyStays() {
-      const items = loadBookings();
-      myStaysList.innerHTML = "";
-      emptyStays.classList.toggle("hidden", items.length > 0);
-
-      items.forEach(b => {
-        const card = document.createElement("div");
-        card.className = "bg-white rounded-2xl shadow p-4";
-        const svc = b.services.length ? b.services.map(s => ({
-          nursing:"Nursing", diet:"Dietician", physio:"Physiotherapy", lab:"Lab"
-        }[s])).join(" • ") : "No add-ons";
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div class="font-semibold">${b.stayName}</div>
-            <span class="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Booked</span>
-          </div>
-          <div class="text-sm text-slate-600">${b.hospital} • ${b.city}</div>
-          <div class="text-sm mt-2">📅 ${b.checkIn} → ${b.checkOut} • 👤 ${b.guest} (${b.phone})</div>
-          <div class="text-sm mt-1">🧩 Services: ${svc}</div>
-          <div class="text-xs text-slate-500 mt-1">Room: ${b.room} • Notes: ${b.notes || "-"}</div>
-          <div class="mt-3 flex gap-2">
-            <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100" onclick="alert('Demo: service scheduler coming soon')">Manage Services</button>
-            <button class="rounded-xl px-3 py-2 border border-slate-300 hover:bg-slate-100" onclick="alert('Demo: invoice coming soon')">View Invoice</button>
-          </div>
-        `;
-        myStaysList.appendChild(card);
-      });
-    }
-
-    // Events
-    $("#btnSearch").addEventListener("click", applyFilters);
-    $("#btnClear").addEventListener("click", () => {
-      $("#qLocation").value = "";
-      $("#qCheckIn").value = "";
-      $("#qCheckOut").value = "";
-      $("#qGuests").value = "1";
-      $("#fNursing").checked = false;
-      $("#fDiet").checked = false;
-      $("#fPhysio").checked = false;
-      $("#fLab").checked = false;
-      renderListings(LISTINGS);
-    });
-
-    // Nav button wiring
-    $$(".nav-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
-    $("#mobileMenuBtn").addEventListener("click", () => $("#mobileTabs").classList.toggle("hidden"));
-
-    // Modal buttons
-    $("#openBooking").addEventListener("click", () => {
-      // open empty generic modal (choose first listing for demo)
-      currentListing = LISTINGS[0];
-      modalStayId.value = currentListing.id;
-      modalStayName.value = currentListing.name;
-      modalStayHospital.value = currentListing.hospital;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    });
-    $("#closeBooking").addEventListener("click", closeBooking);
-    $("#cancelBooking").addEventListener("click", closeBooking);
-
-    // Form submit
-    $("#bookingForm").addEventListener("submit", (e) => {
+    
+    async function handleBookingSubmit(e) {
       e.preventDefault();
-      if (!currentListing) return;
+      if (!currentListing || !currentUser) return;
       const payload = {
-        id: crypto.randomUUID(),
+        id: randomId("booking"),
         stayId: currentListing.id,
         stayName: currentListing.name,
         hospital: currentListing.hospital,
         city: currentListing.city || "—",
-        checkIn: $("#modalCheckIn").value,
-        checkOut: $("#modalCheckOut").value,
-        guest: $("#modalGuest").value,
-        phone: $("#modalPhone").value,
+        checkIn: modalCheckIn.value,
+        checkOut: modalCheckOut.value,
+        guest: modalGuest.value,
+        phone: modalPhone.value || currentUser.phone || "",
         services: [
-          $("#svcNursing").checked ? "nursing" : null,
-          $("#svcDiet").checked ? "diet" : null,
-          $("#svcPhysio").checked ? "physio" : null,
-          $("#svcLab").checked ? "lab" : null
+          svcNursing.checked ? "nursing" : null,
+          svcDiet.checked ? "diet" : null,
+          svcPhysio.checked ? "physio" : null,
+          svcLab.checked ? "lab" : null
         ].filter(Boolean),
-        room: $("#modalRoom").value,
-        notes: $("#modalNotes").value
+        room: modalRoom.value,
+        notes: modalNotes.value,
+        userId: currentUser.id,
+        userName: currentUser.name || currentUser.username,
+        createdAt: new Date().toISOString()
       };
-
-      // Naive validation
+    
       if (!payload.checkIn || !payload.checkOut || !payload.guest || !payload.phone) {
         alert("Please fill all required fields.");
         return;
       }
-
+    
       saveBooking(payload);
       closeBooking();
       setTab("mystays");
-      alert("Booking added to ‘My Stays’ (demo).");
-    });
-
-    // Clear bookings
-    $("#clearBookings").addEventListener("click", () => {
-      localStorage.removeItem("tattvastay_bookings");
       renderMyStays();
-    });
-
-    // Init
-    renderListings(LISTINGS);
+      updateUserUi();
+      recordActivity("booking_created", { userId: currentUser.id, bookingId: payload.id, stayId: payload.stayId });
+      alert("Booking added to ‘My Stays’. Download the Excel from the top-right when ready.");
+    }
+    
+    function downloadReservations() {
+      if (!currentUser) return;
+      const bookings = getUserBookings();
+      if (!bookings.length) {
+        alert("No reservations to export yet.");
+        return;
+      }
+      const rows = bookings.map(b => ({
+        UserID: b.userId,
+        BookingID: b.id,
+        StayID: b.stayId,
+        StayName: b.stayName,
+        City: b.city,
+        Hospital: b.hospital,
+        CheckIn: b.checkIn,
+        CheckOut: b.checkOut,
+        GuestName: b.guest,
+        GuestPhone: b.phone,
+        Services: (b.services || []).join(", "),
+        RoomType: b.room,
+        Notes: b.notes,
+        CreatedAt: b.createdAt,
+        Status: getBookingStatus(b)
+      }));
+      const workbook = XLSX.utils.book_new();
+      const sheet = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(workbook, sheet, "Reservations");
+      XLSX.writeFile(workbook, `tattvastay-reservations-${Date.now()}.xlsx`);
+    }
+    
+    function downloadProfile() {
+      if (!currentUser) return;
+      const prefs = { ...getDefaultPreferences(), ...(currentUser.preferences || {}) };
+      const profileRows = [
+        { Field: "User ID", Value: currentUser.id },
+        { Field: "Name", Value: currentUser.name || "" },
+        { Field: "Username", Value: currentUser.username || "" },
+        { Field: "Contact", Value: currentUser.phone || "" },
+        { Field: "Created At", Value: currentUser.createdAt || "" },
+        { Field: "Last Login", Value: currentUser.lastLoginAt || "" }
+      ];
+      const prefRows = [
+        { Preference: "Preferred City / Hospital", Value: prefs.city || "" },
+        { Preference: "Preferred Room Type", Value: prefs.room || "" },
+        { Preference: "Preferred Services", Value: (prefs.services || []).map(s => SERVICE_LABELS[s] || s).join(", ") },
+        { Preference: "Standing Notes", Value: prefs.notes || "" }
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(profileRows), "Profile");
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(prefRows), "Preferences");
+      XLSX.writeFile(workbook, `tattvastay-profile-${Date.now()}.xlsx`);
+    }
+    
+    function handleClearBookings() {
+      if (!currentUser) return;
+      const bookings = loadBookings();
+      const next = bookings.filter(b => b.userId !== currentUser.id);
+      saveBookings(next);
+      renderMyStays();
+      updateUserUi();
+      recordActivity("bookings_cleared", { userId: currentUser.id });
+    }
+    
+    async function handleSignupSubmit() {
+      const name = signupNameInput.value.trim();
+      const phone = signupPhoneInput.value.trim();
+      const username = signupUsernameInput.value.trim();
+      const password = signupPasswordInput.value;
+      const confirm = signupConfirmInput.value;
+    
+      if (password !== confirm) {
+        showAuthError("Passwords do not match.");
+        return;
+      }
+      if (username.length < 3) {
+        showAuthError("Choose a username with at least 3 characters.");
+        return;
+      }
+      try {
+        const localUser = await registerUserLocal({ name, phone, username, password });
+        currentUser = localUser;
+        persistSession(currentUser);
+        updateUserUi();
+        showAuthStatus("Account created and signed in.");
+        showAuthError("");
+        recordActivity("sign_up", { userId: currentUser.id, username: currentUser.username });
+        registerUserRemote(currentUser, password)
+          .then(remote => remote && syncUserFromRemote(remote, { password }))
+          .then(merged => {
+            if (merged) {
+              currentUser = merged;
+              persistSession(currentUser);
+              updateUserUi();
+            }
+          })
+          .catch(err => console.warn("registerUserRemote failed", err));
+        setTimeout(() => {
+          closeAuthModal();
+          if (pendingBookingId) {
+            launchBooking(pendingBookingId);
+            pendingBookingId = null;
+          }
+        }, 400);
+      } catch (err) {
+        if (err.code === "USERNAME_EXISTS") {
+          showAuthError("That username is already taken. Pick another one.");
+          return;
+        }
+        showAuthError(err.message || "Unable to create account.");
+      }
+    }
+    
+    async function handleLoginSubmit() {
+      const username = loginUsernameInput.value.trim();
+      const password = loginPasswordInput.value;
+      if (!username || !password) {
+        showAuthError("Enter your username and password.");
+        return;
+      }
+      let user = null;
+      let remoteError = null;
+      try {
+        const remoteUser = await loginUserRemote(username, password);
+        user = await syncUserFromRemote(remoteUser, { password });
+      } catch (err) {
+        remoteError = err;
+        if (err.code === "INVALID_CREDENTIALS") {
+          showAuthError("Incorrect username or password.");
+          return;
+        }
+        console.warn("loginUserRemote failed", err);
+      }
+      if (!user) {
+        try {
+          user = await loginUserLocal(username, password);
+        } catch (err) {
+          showAuthError("Unable to sign in. Check your credentials.");
+          return;
+        }
+      }
+      currentUser = user;
+      persistSession(currentUser);
+      updateUserUi();
+      showAuthStatus(remoteError ? "Signed in locally (offline mode)." : "Signed in successfully.");
+      showAuthError("");
+      recordActivity("login", { userId: currentUser.id });
+      setTimeout(() => {
+        closeAuthModal();
+        if (pendingBookingId) {
+          launchBooking(pendingBookingId);
+          pendingBookingId = null;
+        }
+      }, 300);
+    }
+    
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (authMode === "signup") {
+        await handleSignupSubmit();
+      } else {
+        await handleLoginSubmit();
+      }
+    }
+    
+    function setupEventListeners() {
+      $("#btnSearch").addEventListener("click", applyFilters);
+      $("#btnClear").addEventListener("click", () => {
+        $("#qLocation").value = "";
+        $("#qCheckIn").value = "";
+        $("#qCheckOut").value = "";
+        $("#qGuests").value = "1";
+        $("#fNursing").checked = false;
+        $("#fDiet").checked = false;
+        $("#fPhysio").checked = false;
+        $("#fLab").checked = false;
+        renderListings(LISTINGS);
+      });
+    
+      $$(".nav-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener("click", () => $("#mobileTabs").classList.toggle("hidden"));
+      }
+    
+      if (openAuthBtn) openAuthBtn.addEventListener("click", () => openAuthModal({ mode: "login" }));
+      if (loginFromReminder) loginFromReminder.addEventListener("click", () => openAuthModal({ mode: "signup" }));
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          recordActivity("logout", { userId: currentUser?.id });
+          clearSession();
+          currentUser = null;
+          pendingBookingId = null;
+          updateUserUi();
+          setTab("explore");
+        });
+      }
+      if (closeAuthBtn) closeAuthBtn.addEventListener("click", closeAuthModal);
+      if (authLoginTab) authLoginTab.addEventListener("click", () => setAuthMode("login"));
+      if (authSignupTab) authSignupTab.addEventListener("click", () => setAuthMode("signup"));
+      if (authForm) authForm.addEventListener("submit", handleAuthSubmit);
+    
+      if (openBookingBtn) openBookingBtn.addEventListener("click", openQuickBooking);
+      if (closeBookingBtn) closeBookingBtn.addEventListener("click", closeBooking);
+      if (cancelBookingBtn) cancelBookingBtn.addEventListener("click", closeBooking);
+      if (bookingForm) bookingForm.addEventListener("submit", handleBookingSubmit);
+    
+      if (preferencesForm) {
+        preferencesForm.addEventListener("submit", async e => {
+          e.preventDefault();
+          if (!currentUser) {
+            openAuthModal({ mode: "login" });
+            return;
+          }
+          const prefs = gatherPreferencesFromForm();
+          currentUser = { ...currentUser, preferences: prefs, updatedAt: new Date().toISOString() };
+          updateLocalUserRecord(currentUser);
+          showPrefsToast();
+          recordActivity("preferences_saved", { userId: currentUser.id });
+          try {
+            await updateUserRemote(currentUser.id, { preferences: prefs });
+          } catch (err) {
+            console.warn("Failed to sync preferences", err);
+          }
+        });
+      }
+      if (resetPreferencesBtn) {
+        resetPreferencesBtn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          const defaults = getDefaultPreferences();
+          prefCity.value = "";
+          prefRoom.value = "";
+          prefSvcNursing.checked = false;
+          prefSvcDiet.checked = false;
+          prefSvcPhysio.checked = false;
+          prefSvcLab.checked = false;
+          prefNotes.value = "";
+          currentUser = { ...currentUser, preferences: defaults, updatedAt: new Date().toISOString() };
+          updateLocalUserRecord(currentUser);
+          hidePrefsToast();
+          showPrefsToast("Preferences cleared.");
+          recordActivity("preferences_cleared", { userId: currentUser.id });
+          try {
+            await updateUserRemote(currentUser.id, { preferences: defaults });
+          } catch (err) {
+            console.warn("Failed to clear preferences remotely", err);
+          }
+        });
+      }
+    
+      if (downloadReservationsBtn) downloadReservationsBtn.addEventListener("click", downloadReservations);
+      if (downloadProfileBtn) downloadProfileBtn.addEventListener("click", downloadProfile);
+      if (clearBookingsBtn) clearBookingsBtn.addEventListener("click", handleClearBookings);
+    }
+    
+    async function loadListingsFromSheet() {
+      listingGrid.innerHTML = `<div class="col-span-full text-slate-500">Loading listings from Excel...</div>`;
+      try {
+        const res = await fetch(`data/listings.xlsx?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
+        const buffer = await res.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
+        const parsed = rows.map(row => {
+          const services = String(row.Services || row.services || "")
+            .split(/[,;]/)
+            .map(s => s.trim().toLowerCase())
+            .filter(Boolean);
+          const price = Number(String(row.PricePerNight || row.Price || 0).replace(/[^0-9.]/g, ""));
+          const rating = Number(String(row.Rating || 0).replace(/[^0-9.]/g, ""));
+          return {
+            id: String(row.ID || row.Id || "").trim(),
+            name: String(row.Name || "").trim(),
+            city: String(row.City || row.Location || "").trim(),
+            hospital: String(row.Hospital || "").trim(),
+            distance: String(row.Distance || "").trim(),
+            price: Number.isFinite(price) ? Math.round(price) : 0,
+            rating: Number.isFinite(rating) ? Math.round(rating * 10) / 10 : 0,
+            beds: String(row.Beds || "").trim(),
+            img: String(row.ImageUrl || row.Image || "").trim() || "https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?q=80&w=1200&auto=format&fit=crop",
+            services
+          };
+        }).filter(l => l.id && l.name);
+        if (!parsed.length) throw new Error("No valid rows found");
+        LISTINGS = parsed;
+        applyFilters();
+      } catch (err) {
+        console.error("Failed to load listings.xlsx", err);
+        LISTINGS = [...FALLBACK_LISTINGS];
+        applyFilters();
+      }
+    }
+    
+    setupEventListeners();
+    hydrateSession();
+    loadListingsFromSheet();
   </script>
 </body>
 </html>
