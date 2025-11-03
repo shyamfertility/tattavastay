@@ -463,6 +463,18 @@
     
     // Fallback demo listing data (used if Excel fails to load)
     let LISTINGS = [];
+
+    const LISTING_IMAGE_PATHS = {
+      "BLR-JPN-101": "assets/listings/blr-jpn-101.jpg",
+      "BLR-HSR-204": "assets/listings/blr-hsr-204.jpg",
+      "BLR-JAY-302": "assets/listings/blr-jay-302.jpg",
+      "MUM-AND-110": "assets/listings/mum-and-110.jpg",
+      "DEL-SAK-220": "assets/listings/del-sak-220.jpg",
+      "GOA-PNJ-410": "assets/listings/goa-pnj-410.jpg",
+      "CHE-ADB-515": "assets/listings/che-adb-515.jpg"
+    };
+    const DEFAULT_LISTING_IMAGE = LISTING_IMAGE_PATHS["BLR-JPN-101"];
+
     const FALLBACK_LISTINGS = [
       {
         id: "BLR-JPN-101",
@@ -473,7 +485,7 @@
         price: 2499,
         rating: 4.8,
         beds: "Studio",
-        img: "https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["BLR-JPN-101"],
         services: ["nursing", "diet", "physio", "lab"]
       },
       {
@@ -485,7 +497,7 @@
         price: 3299,
         rating: 4.6,
         beds: "1BHK",
-        img: "https://images.unsplash.com/photo-1560185008-b033106af2cf?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["BLR-HSR-204"],
         services: ["nursing", "physio", "lab"]
       },
       {
@@ -497,7 +509,7 @@
         price: 4199,
         rating: 4.7,
         beds: "2BHK",
-        img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["BLR-JAY-302"],
         services: ["nursing", "diet"]
       },
       {
@@ -509,7 +521,7 @@
         price: 3899,
         rating: 4.5,
         beds: "Suite",
-        img: "https://images.unsplash.com/photo-1600607687920-4ce9ce6f56c5?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["MUM-AND-110"],
         services: ["diet", "lab"]
       },
       {
@@ -521,7 +533,7 @@
         price: 2799,
         rating: 4.6,
         beds: "Studio",
-        img: "https://images.unsplash.com/photo-1616596878578-c3b2b6c5fa79?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["DEL-SAK-220"],
         services: ["nursing", "physio"]
       },
       {
@@ -533,7 +545,7 @@
         price: 6499,
         rating: 4.9,
         beds: "Villa",
-        img: "https://images.unsplash.com/photo-1600607687920-4ce9ce6f56c5?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["GOA-PNJ-410"],
         services: ["nursing", "diet", "lab"]
       },
       {
@@ -545,7 +557,7 @@
         price: 3499,
         rating: 4.4,
         beds: "1BHK",
-        img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?q=80&w=1200&auto=format&fit=crop",
+        img: LISTING_IMAGE_PATHS["CHE-ADB-515"],
         services: ["physio", "lab"]
       }
     ];
@@ -1677,16 +1689,27 @@
             .filter(Boolean);
           const price = Number(String(row.PricePerNight || row.Price || 0).replace(/[^0-9.]/g, ""));
           const rating = Number(String(row.Rating || 0).replace(/[^0-9.]/g, ""));
+          const id = String(row.ID || row.Id || "").trim();
+          const name = String(row.Name || "").trim();
+          const city = String(row.City || row.Location || "").trim();
+          const hospital = String(row.Hospital || "").trim();
+          const distance = String(row.Distance || "").trim();
+          const beds = String(row.Beds || "").trim();
+          const providedImage = String(row.ImageUrl || row.Image || "").trim();
+          const isRemoteImage =
+            providedImage.startsWith("http://") || providedImage.startsWith("https://");
+          const normalizedProvidedImage = isRemoteImage ? "" : providedImage;
+          const mappedImage = id && LISTING_IMAGE_PATHS[id] ? LISTING_IMAGE_PATHS[id] : "";
           return {
-            id: String(row.ID || row.Id || "").trim(),
-            name: String(row.Name || "").trim(),
-            city: String(row.City || row.Location || "").trim(),
-            hospital: String(row.Hospital || "").trim(),
-            distance: String(row.Distance || "").trim(),
+            id,
+            name,
+            city,
+            hospital,
+            distance,
             price: Number.isFinite(price) ? Math.round(price) : 0,
             rating: Number.isFinite(rating) ? Math.round(rating * 10) / 10 : 0,
-            beds: String(row.Beds || "").trim(),
-            img: String(row.ImageUrl || row.Image || "").trim() || "https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?q=80&w=1200&auto=format&fit=crop",
+            beds,
+            img: mappedImage || normalizedProvidedImage || DEFAULT_LISTING_IMAGE,
             services
           };
         }).filter(l => l.id && l.name);
